@@ -8,37 +8,50 @@ const path = require("path");
 const pdf = require("pdf-parse");
 const mammoth = require("mammoth");
 const cors = require("cors");
+const extractRoutes = require("./routes/extractRoutes");
+const jobRoutes = require("./routes/jobRoutes");
+const matchRoutes = require("./routes/matchRoutes");
 
 const UPLOAD_DIR = path.join(__dirname, "uploads");
 if (!fs.existsSync(UPLOAD_DIR)) fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 
-// Multer storage: keep extension and a unique filename
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, UPLOAD_DIR),
-  filename: (req, file, cb) => {
-    const unique = Date.now() + "-" + Math.round(Math.random() * 1e9);
-    const ext = path.extname(file.originalname);
-    cb(null, `${unique}${ext}`);
-  },
-});
-
-// Allow only .pdf and .docx, limit size to 5MB (adjust if needed)
-function fileFilter(req, file, cb) {
-  const allowed = [".pdf", ".docx"];
-  const ext = path.extname(file.originalname).toLowerCase();
-  if (allowed.includes(ext)) cb(null, true);
-  else cb(new Error("Only .pdf and .docx files are allowed"));
+function generateUniqueFilename(req, file, callback) {
+  const extension = path.extname(file.originalname);
+  const randomNumber = Math.round(Math.random() * 1000000000);
+  const timestamp = Date.now();
+  const newFilename = timestamp + "-" + randomNumber + extension;
+  callback(null, newFilename); //Pass the new file name back to the multer
 }
+
+const storage = multer.diskStorage({
+  destination: function (req, file, callback) {
+    callback(null, UPLOAD_DIR);
+  },
+  filename: generateUniqueFilename,
+});
 
 const upload = multer({
   storage,
-  fileFilter,
   limits: { fileSize: 5 * 1024 * 1024 }, // 5 MB
+  fileFilter: function (req, file, callback) {
+    const allowedExtensions = [".pdf", ".docx"];
+    const ext = path.extname(file.originalname).toLowerCase();
+    if (allowedExtensions.includes(ext)) {
+      callback(null, true);
+    } else {
+      callback(new Error("Only .pdf and .docx files are allowed"));
+    }
+  },
 });
 
 const app = express();
 app.use(cors());
 app.use(express.json());
+
+app.use("/api/extract", extractRoutes);
+
+app.use("/api/job", jobRoutes);
+app.use("/api/match", matchRoutes);
 
 app.post("/api/upload", upload.single("resume"), async (req, res) => {
   if (!req.file)
