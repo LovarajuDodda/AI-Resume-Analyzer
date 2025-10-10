@@ -1,7 +1,12 @@
+const API_BASE = process.env.REACT_APP_API_BASE || "";
+
 export async function uploadResume(file) {
   const form = new FormData();
   form.append("resume", file);
-  const r = await fetch("/api/upload", { method: "POST", body: form });
+  const r = await fetch(`${API_BASE}/api/upload`, {
+    method: "POST",
+    body: form,
+  });
   if (!r.ok) {
     const txt = await r.text().catch(() => null);
     throw new Error(txt || `Upload failed: ${r.status}`);
@@ -10,7 +15,7 @@ export async function uploadResume(file) {
 }
 
 export async function extractResume(text) {
-  const r = await fetch("/api/extract", {
+  const r = await fetch(`${API_BASE}/api/extract`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ text }),
@@ -23,7 +28,7 @@ export async function extractResume(text) {
 }
 
 export async function matchResume(resumeJSON, jobText) {
-  const r = await fetch("/api/match", {
+  const r = await fetch(`${API_BASE}/api/match`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ resumeJSON, jobText }),
