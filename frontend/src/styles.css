@@ -58,7 +58,14 @@ body {
   padding: 12px;
   max-height: 350px;
   overflow-y: auto;
+  overflow-x: auto; /* optional, if you want scroll only for long lines */
   font-size: 0.9rem;
+  word-wrap: break-word; /* break long words */
+  word-break: break-all; /* ensures really long strings wrap */
+  white-space: pre-wrap; /* preserves formatting but wraps lines */
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
 }
 .textarea {
   width: 100%;
