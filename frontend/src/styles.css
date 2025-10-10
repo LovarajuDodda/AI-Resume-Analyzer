@@ -57,18 +57,17 @@ body {
   border-radius: 8px;
   padding: 12px;
   max-height: 350px;
-  overflow-y: auto;
-  overflow-x: auto; /* optional, if you want scroll only for long lines */
+  overflow-y: auto; /* vertical scroll only when needed */
+  overflow-x: auto; /* prevent horizontal scroll */
   font-size: 0.9rem;
-  word-wrap: break-word; /* break long words */
-  word-break: break-all; /* ensures really long strings wrap */
   white-space: pre-wrap; /* preserves formatting but wraps lines */
+  word-wrap: break-word; /* ensures long words wrap */
   box-sizing: border-box;
   width: 100%;
   max-width: 100%;
 }
 .textarea {
-  width: 100%;
+  width: 98%;
   min-height: 120px;
   border: 1px solid #ccc;
   border-radius: 8px;
