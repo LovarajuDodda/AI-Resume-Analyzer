@@ -1,4 +1,4 @@
-const API_BASE = process.env.REACT_APP_API_BASE || "";
+const API_BASE = process.env.REACT_APP_API_BASE || "http://localhost:3001";
 
 export async function uploadResume(file) {
   const form = new FormData();
